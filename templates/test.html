@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест загрузки файлов</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>Тест загрузки файлов</h1>
+    
+    <form id="testForm" enctype="multipart/form-data">
+        <input type="file" name="files" multiple accept=".xlsx,.xls,.csv">
+        <button type="submit">Загрузить</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('testForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const files = document.querySelector('input[type="file"]').files;
+            
+            console.log('Файлы для загрузки:', files.length);
+            for(let f of files) {
+                console.log('  -', f.name, f.size, 'bytes');
+            }
+            
+            document.getElementById('result').innerHTML = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                console.log('Ответ:', data);
+                
+                if (response.ok) {
+                    document.getElementById('result').innerHTML = `
+                        <pre>✅ Успешно загружено!
+Файлов: ${data.merge_info.total_files}
+Строк: ${data.merge_info.total_rows}
+Колонок: ${data.merge_info.total_columns}
+Колонки: ${data.merge_info.columns_found.join(', ')}</pre>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `<pre>❌ Ошибка: ${data.error}</pre>`;
+                }
+            } catch(error) {
+                console.error('Ошибка:', error);
+                document.getElementById('result').innerHTML = `<pre>❌ Ошибка: ${error.message}</pre>`;
+            }
+        };
+    </script>
+</body>
+</html>

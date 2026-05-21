@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Hero Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white py-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-5 fw-bold mb-3">
+                                <i class="fas fa-chart-line me-3"></i>Аналитический дашборд
+                            </h1>
+                            <p class="lead mb-0">Профессиональная аналитика продаж на маркетплейсах</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <i class="fas fa-chart-pie fa-4x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row mb-4" id="kpiCards">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-shadow transition">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Общая выручка</h6>
+                            <h2 class="mb-0" id="totalRevenue">0 ₽</h2>
+                            <small class="text-success" id="revenueTrend">+0%</small>
+                        </div>
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                            <i class="fas fa-ruble-sign fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-shadow transition">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Количество продаж</h6>
+                            <h2 class="mb-0" id="totalSales">0</h2>
+                            <small class="text-success" id="salesTrend">+0%</small>
+                        </div>
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                            <i class="fas fa-shopping-cart fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-shadow transition">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Средний чек</h6>
+                            <h2 class="mb-0" id="avgCheck">0 ₽</h2>
+                            <small class="text-info">+0%</small>
+                        </div>
+                        <div class="rounded-circle bg-info bg-opacity-10 p-3">
+                            <i class="fas fa-receipt fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm hover-shadow transition">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Товаров в наличии</h6>
+                            <h2 class="mb-0" id="totalProducts">0</h2>
+                            <small class="text-warning">актуально</small>
+                        </div>
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                            <i class="fas fa-boxes fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Динамика продаж</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2 text-primary"></i>Топ категорий</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2 text-success"></i>Топ-10 товаров по выручке</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px;">
+                        <table class="table table-hover" id="topProductsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Товар</th>
+                                    <th>Выручка</th>
+                                    <th>Кол-во</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Проблемные товары</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px;">
+                        <table class="table table-hover" id="problemProductsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Остаток</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parametric Report Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="fas fa-sliders-h me-2 text-primary"></i>Параметрический отчет</h5>
+                </div>
+                <div class="card-body">
+                    <form id="parametricReportForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Период с</label>
+                            <input type="date" class="form-control" id="dateFrom">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Период по</label>
+                            <input type="date" class="form-control" id="dateTo">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Категория</label>
+                            <select class="form-select" id="categoryFilter">
+                                <option value="">Все категории</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Показатель</label>
+                            <select class="form-select" id="metricSelect">
+                                <option value="revenue">Выручка</option>
+                                <option value="quantity">Количество продаж</option>
+                                <option value="profit">Прибыль</option>
+                                <option value="returns">Возвраты</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-gradient-primary">
+                                <i class="fas fa-chart-bar me-2"></i>Сформировать отчет
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary ms-2" onclick="exportParametricReport()">
+                                <i class="fas fa-file-excel me-2"></i>Экспорт
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parametric Report Results -->
+    <div id="parametricResults" style="display: none;">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-primary"></i>Результаты параметрического отчета</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="parametricChart" height="300"></canvas>
+                        <div class="table-responsive mt-4">
+                            <table class="table table-hover" id="parametricTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Период</th>
+                                        <th>Значение</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.transition {
+    transition: all 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+}
+.btn-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+.btn-gradient-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+    color: white;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let salesChart, categoryChart, parametricChart;
+
+async function loadDashboard() {
+    showLoading();
+    try {
+        const response = await fetch('/dashboard-data');
+        const data = await response.json();
+        
+        // Update KPI
+        document.getElementById('totalRevenue').innerHTML = formatCurrency(data.kpi.total_revenue);
+        document.getElementById('totalSales').innerHTML = data.kpi.total_sales.toLocaleString();
+        document.getElementById('avgCheck').innerHTML = formatCurrency(data.kpi.avg_check);
+        document.getElementById('totalProducts').innerHTML = data.kpi.total_products.toLocaleString();
+        
+        // Update charts
+        updateSalesChart(data.sales_trend);
+        updateCategoryChart(data.category_distribution);
+        updateTopProducts(data.top_products);
+        updateProblemProducts(data.low_stock_products);
+        
+        // Update filters
+        updateCategoryFilter(data.categories);
+        
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+        showAlert('Ошибка загрузки дашборда', 'danger');
+    } finally {
+        hideLoading();
+    }
+}
+
+function updateSalesChart(data) {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    if (salesChart) salesChart.destroy();
+    
+    salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Выручка',
+                data: data.values,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: (ctx) => formatCurrency(ctx.raw) } }
+            }
+        }
+    });
+}
+
+function updateCategoryChart(data) {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    if (categoryChart) categoryChart.destroy();
+    
+    categoryChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.values,
+                backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+function updateTopProducts(products) {
+    const tbody = document.querySelector('#topProductsTable tbody');
+    tbody.innerHTML = products.map((p, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td><strong>${p.name}</strong></td>
+            <td class="text-success">${formatCurrency(p.revenue)}</td>
+            <td>${p.quantity}</td>
+        </tr>
+    `).join('');
+}
+
+function updateProblemProducts(products) {
+    const tbody = document.querySelector('#problemProductsTable tbody');
+    tbody.innerHTML = products.map(p => `
+        <tr>
+            <td>${p.name}</td>
+            <td><span class="badge bg-warning">${p.stock} шт.</span></td>
+            <td><span class="badge bg-danger">Критический остаток</span></td>
+        </tr>
+    `).join('');
+}
+
+function updateCategoryFilter(categories) {
+    const select = document.getElementById('categoryFilter');
+    select.innerHTML = '<option value="">Все категории</option>' + 
+        categories.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function formatCurrency(value) {
+    return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(value);
+}
+
+// Parametric Report
+document.getElementById('parametricReportForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const params = {
+        date_from: document.getElementById('dateFrom').value,
+        date_to: document.getElementById('dateTo').value,
+        category: document.getElementById('categoryFilter').value,
+        metric: document.getElementById('metricSelect').value
+    };
+    
+    showLoading();
+    try {
+        const response = await fetch('/parametric-report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(params)
+        });
+        
+        const data = await response.json();
+        displayParametricResults(data);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('Ошибка формирования отчета', 'danger');
+    } finally {
+        hideLoading();
+    }
+});
+
+function displayParametricResults(data) {
+    document.getElementById('parametricResults').style.display = 'block';
+    
+    // Update chart
+    const ctx = document.getElementById('parametricChart').getContext('2d');
+    if (parametricChart) parametricChart.destroy();
+    
+    parametricChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: data.metric_label,
+                data: data.values,
+                backgroundColor: 'rgba(102, 126, 234, 0.6)',
+                borderColor: '#667eea',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { tooltip: { callbacks: { label: (ctx) => formatCurrency(ctx.raw) } } }
+        }
+    });
+    
+    // Update table
+    const tbody = document.querySelector('#parametricTable tbody');
+    tbody.innerHTML = data.data.map(row => `
+        <tr>
+            <td>${row.period}</td>
+            <td><strong>${formatCurrency(row.value)}</strong></td>
+        </tr>
+    `).join('');
+}
+
+function exportParametricReport() {
+    alert('Функция экспорта будет добавлена');
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}
